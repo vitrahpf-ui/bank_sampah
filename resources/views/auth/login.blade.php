@@ -87,6 +87,20 @@
                 <h2 class="mt-8 font-head text-[22px] font-semibold text-forest">Selamat datang kembali</h2>
                 <p class="mt-2 text-xs text-slate-500">Masuk untuk melanjutkan langkah baikmu.</p>
 
+                @if (session('error'))
+                <div role="alert"
+                    class="mb-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="h-4 w-4 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4M12 16h.01" />
+                        </svg>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                </div>
+                @endif
+
                 <form action="{{ route('login') }}" method="post" class="mt-6 space-y-4">
                     <div>
                         <label for="email" class="mb-1.5 block text-xs font-semibold text-forest">Email</label>
@@ -109,7 +123,8 @@
                                 </svg>
                             </button>
                         </div>
-                        <a href="{{ route('password.request') }}" class="mt-3 block text-right text-xs font-semibold text-leaf hover:underline">Lupa
+                        <a href="{{ route('password.request') }}"
+                            class="mt-3 block text-right text-xs font-semibold text-leaf hover:underline">Lupa
                             password?</a>
                     </div>
 
@@ -118,10 +133,11 @@
                 </form>
 
                 <p class="mt-5 text-center text-xs text-slate-500">
-                    Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-leaf hover:underline">Daftar</a>
+                    Belum punya akun? <a href="{{ route('register') }}"
+                        class="font-semibold text-leaf hover:underline">Daftar</a>
                 </p>
 
-               
+
 
             </div>
         </main>

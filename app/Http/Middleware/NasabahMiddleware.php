@@ -17,6 +17,16 @@ class NasabahMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
+            if (! Auth::user()->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect('/login')->withErrors([
+                    'email' => 'Akun Anda sedang nonaktif. Silakan hubungi admin.',
+                ]);
+            }
+
             if (Auth::user()->role == 'nasabah') {
                 return $next($request);
             } else {

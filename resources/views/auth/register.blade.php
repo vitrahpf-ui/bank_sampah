@@ -104,13 +104,7 @@
                                 required
                                 class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30" />
                         </div>
-                        <div>
-                            <label for="username"
-                                class="mb-1.5 block text-xs font-semibold text-forest">Username</label>
-                            <input id="username" name="username" type="text" value="{{ old('username') }}"
-                                autocomplete="username" required
-                                class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30" />
-                        </div>
+        
                         <div>
                             <label for="email" class="mb-1.5 block text-xs font-semibold text-forest">Email</label>
                             <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email"

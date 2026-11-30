@@ -9,21 +9,24 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PetugasMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check()) {
-            if (Auth::user()->role == 'petugas') {
-                return $next($request);
-            } else {
-                return redirect('/');
-            }
-        } else {
+        if (! Auth::check()) {
             return redirect('/login');
         }
+
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('akun.dinonaktifkan');
+        }
+
+        if (Auth::user()->role === 'petugas') {
+            return $next($request);
+        }
+
+        return redirect('/');
     }
 }

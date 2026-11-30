@@ -1,251 +1,251 @@
 @extends('layouts.app')
 
-@section('title', 'Kalkulator Estimasi | sampahPay')
+@section('title', 'Kalkulator Estimasi · sampahPay')
+@section('breadcrumb', 'SampahPay / Kalkulator')
+@section('header_title', 'Kalkulator')
 
-@push('scripts')
-<script>
-    /* Dipakai semua halaman nasabah: konfigurasi Tailwind, sidebar, header, ikon. */
-    tailwind.config = {
-        theme: {
-            extend: {
-                colors: {
-                    forest: {
-                        DEFAULT: '#2F5629',
-                        dark: '#1E3A1A'
-                    },
-                    lime: {
-                        DEFAULT: '#EAF1A0',
-                        soft: '#F0F5BC'
-                    },
-                    leaf: '#3B8A4F',
-                    active: '#3F9468',
-                    paper: '#FAF8F3',
-                    danger: '#B42318',
-                },
-                fontFamily: {
-                    head: ['Poppins', 'system-ui', 'sans-serif'],
-                    body: ['Inter', 'system-ui', 'sans-serif'],
-                },
-            },
-        },
-    };
-
-    const USER = {
-        name: 'Siti Rahma',
-        initials: 'SR',
-        role: 'Nasabah'
-    };
-    const rp = (n) => (n < 0 ? '-' : '') + 'Rp ' + Math.abs(n).toLocaleString('id-ID');
-    window.rp = rp;
-    window.setBadge = (n) => {
-        const b = document.getElementById('bellBadge');
-        if (b) b.classList.toggle('hidden', n <= 0), (b.textContent = n);
-    };
-
-    const ICONS = {
-        home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
-        book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-        calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
-        coin: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6"/>',
-        bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-        search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-        filter: '<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
-        trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-        reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-        plus: '<path d="M5 12h14M12 5v14"/>',
-        arrow: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
-        back: '<path d="m15 18-6-6 6-6"/>',
-        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.500-4.800 10-10 10Z"/><path d="M2 21c0-3 1.900-5.400 5.100-6C9.500 14.500 12 13 13 12"/>',
-        wallet: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 14h8"/>',
-        menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    };
-
-    function icon(name, cls) {
-        return `<svg class="${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
-    }
-
-    function hydrateIcons(root) {
-        (root || document).querySelectorAll('i[data-icon]').forEach((el) => {
-            const tpl = document.createElement('template');
-            tpl.innerHTML = icon(el.dataset.icon, el.className);
-            el.replaceWith(tpl.content.firstChild);
-        });
-    }
-    window.hydrateIcons = hydrateIcons;
-
-    const NAV = [
-        ['beranda', 'Beranda', 'index.html', 'home'],
-        ['tabungan', 'Buku Tabungan', 'tabungan.html', 'book'],
-        ['kalkulator', 'Kalkulator', 'kalkulator.html', 'calc'],
-        ['tarik', 'Tarik Saldo', 'tarik-saldo.html', 'coin'],
-        ['notifikasi', 'Notifikasi', 'notifikasi.html', 'bell'],
-        ['profil', 'Profil', 'profil.html', 'user'],
-    ];
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const side = document.getElementById('side'),
-            scrim = document.getElementById('scrim');
-        const toggle = (open) => {
-            side.classList.toggle('-translate-x-full', !open);
-            scrim.classList.toggle('hidden', !open);
-        };
-        document.getElementById('menuBtn').addEventListener('click', () => toggle(true));
-        scrim.addEventListener('click', () => toggle(false));
-        hydrateIcons();
-        if (typeof window.pageInit === 'function') window.pageInit();
-    });
-
-</script>
-@endpush
 @section('content')
-<main id="content" class="mx-auto max-w-[920px] p-5 md:p-6">
-    <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-leaf hover:underline"><svg
-            class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 18-6-6 6-6" /></svg>Kembali</a>
-    <h2 class="mt-5 font-head text-3xl font-semibold text-forest">Kalkulator Estimasi</h2>
-    <p class="mt-2 text-xs text-slate-500">Hitung perkiraan nilai sampah sebelum kamu menyetorkannya.</p>
+<div class="mx-auto max-w-5xl">
+    <a href="{{ route('nasabah.dashboard') }}"
+        class="inline-flex items-center gap-1 text-xs font-semibold text-leaf hover:underline">
+        <span>‹ Kembali</span>
+    </a>
 
-    <div class="mt-6 grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <!-- Daftar item -->
-        <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <h1 class="mt-2 font-display text-[28px] font-bold tracking-tight text-pine sm:text-[32px]">
+        Kalkulator Estimasi
+    </h1>
+    <p class="mt-1 text-sm text-slate-500">
+        Hitung perkiraan nilai sampah sebelum kamu menyetorkannya.
+    </p>
+
+    <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_290px]">
+        <!-- KARTU KIRI: ITEM SAMPAH -->
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
             <div class="flex items-center justify-between">
-                <h3 class="text-xs font-semibold text-forest">Item sampah</h3>
-                <button type="button" id="reset"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline"><svg
-                        class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                <h2 class="font-display text-sm font-bold text-pine">Item sampah</h2>
+                <button type="button" id="btn-reset"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-pine">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" /></svg>Reset</button>
+                        <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Reset</span>
+                </button>
             </div>
-            <div id="items" class="mt-4 space-y-3"></div>
-            <button type="button" id="add"
-                class="mt-3 inline-flex items-center gap-2 rounded-lg border border-leaf/60 px-4 py-2 text-xs font-semibold text-forest hover:bg-lime/40"><svg
-                    class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M12 5v14" /></svg>Tambah Baris</button>
+
+            <div id="daftar-baris" class="mt-5 space-y-4"></div>
+
+            <button type="button" id="btn-tambah-baris"
+                class="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-pine transition hover:border-leaf hover:bg-paper">
+                <span class="text-sm leading-none">+</span>
+                <span>Tambah Baris</span>
+            </button>
         </section>
 
-        <!-- Ringkasan -->
-        <aside class="rounded-2xl bg-lime p-5">
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-forest">Estimasi total</p>
-            <p id="total" class="mt-4 font-head text-3xl font-semibold text-forest">Rp 0</p>
-            <p id="count" class="mt-4 text-xs text-forest"></p>
-            <p class="mt-1 text-[10px] leading-4 text-forest/80">Estimasi saja. Nilai akhir mengikuti hasil timbangan
-                petugas dan harga saat setor.</p>
-            <a href="../index.html"
-                class="mt-5 block rounded-lg border border-leaf/60 py-2.5 text-center text-xs font-semibold text-forest hover:bg-white/50">Lihat
-                Daftar Harga</a>
+        <!-- KARTU KANAN: ESTIMASI TOTAL -->
+        <aside class="rounded-2xl bg-[#E6F08A] p-6 text-pine shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-pine/75">
+                ESTIMASI TOTAL
+            </p>
+
+            <p id="estimasi-total" class="mt-3 font-display text-3xl font-bold tracking-tight text-pine">
+                Rp 0
+            </p>
+
+            <p id="jumlah-jenis-info" class="mt-2 text-xs font-medium text-pine/80">
+                0 jenis sampah dipilih
+            </p>
+
+            <p class="mt-1 text-[11px] leading-relaxed text-pine/70">
+                Estimasi saja. Nilai akhir mengikuti hasil timbangan petugas dan harga saat setor.
+            </p>
+
+            <a href="{{ route('nasabah.kalkulator') }}#daftar-harga"
+                class="mt-6 flex w-full items-center justify-center rounded-xl border border-pine/20 bg-[#EDF4A6] px-4 py-2.5 text-xs font-bold text-pine transition hover:bg-[#F3F8C4]">
+                Lihat Daftar Harga
+            </a>
         </aside>
     </div>
-</main>
 
+    <!-- DAFTAR HARGA AKTIF (OPSIONAL SAAT KLIK LIHAT DAFTAR HARGA) -->
+    <section id="daftar-harga" class="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+        <h2 class="font-display text-sm font-bold text-pine">Daftar Harga Sampah Aktif</h2>
+        <p class="mt-1 text-xs text-slate-500">Referensi harga per satuan yang dipakai kalkulator.</p>
 
-@push('scripts_kedua')
+        <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-[#EEF0E6] text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-2.5">Jenis Sampah</th>
+                        <th class="px-4 py-2.5">Satuan</th>
+                        <th class="px-4 py-2.5 text-right">Harga</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($jenisSampahs as $sampah)
+                    <tr>
+                        <td class="px-4 py-3 font-semibold text-pine">{{ $sampah->nama }}</td>
+                        <td class="px-4 py-3 text-slate-500">{{ $sampah->satuan ?? 'kg' }}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-pine">
+                            Rp {{ number_format((int) ($sampah->harga ?? 0), 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="3" class="px-4 py-4 text-center text-slate-400">Belum ada data harga sampah.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@php
+$dataSampah = $jenisSampahs->map(fn ($s) => [
+'id' => $s->id,
+'nama' => $s->nama,
+'harga' => (int) ($s->harga ?? 0),
+'satuan' => $s->satuan ?? 'kg',
+])->values();
+@endphp
+
 <script>
-    const PRICES = {
-        'Plastik PET': {
-            price: 3500,
-            unit: 'kg'
-        },
-        'Kardus': {
-            price: 1800,
-            unit: 'kg'
-        },
-        'Kertas HVS': {
-            price: 2200,
-            unit: 'kg'
-        },
-        'Besi': {
-            price: 4000,
-            unit: 'kg'
-        },
-        'Botol kaca': {
-            price: 500,
-            unit: 'buah'
-        },
-        'Minyak jelantah': {
-            price: 6000,
-            unit: 'liter'
-        },
-    };
-    let rows = [{
-        type: 'Plastik PET',
-        qty: 1
-    }];
+    // Tunggu sampai seluruh elemen HTML di halaman selesai dimuat
+    document.addEventListener('DOMContentLoaded', function () {
+        // Ambil data jenis sampah dari Laravel (PHP) ke bentuk array JavaScript
+        const dataSampah = @json($dataSampah);
 
-    const sub = (r) => Math.round(PRICES[r.type].price * (Number(r.qty) || 0));
+        // Ambil elemen-elemen utama di halaman berdasarkan ID
+        const daftarBaris = document.getElementById('daftar-baris'); // Wadah semua baris sampah
+        const btnTambah = document.getElementById('btn-tambah-baris'); // Tombol + Tambah Baris
+        const btnReset = document.getElementById('btn-reset'); // Tombol Reset
+        const totalEl = document.getElementById('estimasi-total'); // Teks estimasi total rupiah
+        const infoJenisEl = document.getElementById('jumlah-jenis-info'); // Teks jumlah jenis sampah terpilih
 
-    function updateTotals() {
-        rows.forEach((r, i) => {
-            const el = document.getElementById('sub-' + i);
-            if (el) el.textContent = rp(sub(r));
-        });
-        document.getElementById('total').textContent = rp(rows.reduce((s, r) => s + sub(r), 0));
-        const n = new Set(rows.filter((r) => Number(r.qty) > 0).map((r) => r.type)).size;
-        document.getElementById('count').textContent = n + ' jenis sampah dipilih';
-    }
+        // Mengubah angka (misal: 3500) menjadi format rupiah Indonesia (misal: "Rp 3.500")
+        function formatRupiah(angka) {
+            return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        }
 
-    function render() {
-        document.getElementById('items').innerHTML = rows.map((r, i) => `
-        <div class="flex items-end gap-3 border-b border-slate-100 pb-3">
-          <label class="w-[38%]"><span class="mb-1.5 block text-xs font-semibold text-forest">Jenis sampah</span>
-            <select data-i="${i}" data-f="type" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30">
-              ${Object.keys(PRICES).map((k) => `<option ${k === r.type ? 'selected' : ''}>${k}</option>`).join('')}
-            </select></label>
-          <label class="flex-1"><span class="mb-1.5 block text-xs font-semibold text-forest">Jumlah (${PRICES[r.type].unit})</span>
-            <input data-i="${i}" data-f="qty" type="number" min="0" step="any" value="${r.qty}" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30" /></label>
-          <div class="w-20 pb-2 text-right"><p class="text-[9px] text-slate-400">Subtotal</p><p id="sub-${i}" class="text-xs font-semibold text-forest"></p></div>
-          <button type="button" data-del="${i}" aria-label="Hapus baris" class="pb-2.5 text-danger hover:opacity-70"><i data-icon="trash" class="h-4 w-4"></i></button>
-        </div>`).join('');
-        hydrateIcons(document.getElementById('items'));
-        updateTotals();
-    }
+        // Membuat 1 baris input (dropdown jenis sampah, input berat kg, subtotal, dan tombol hapus)
+        function buatBaris(selectedId = '', berat = '') {
+            const row = document.createElement('div');
+            row.className = 'baris-item grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_130px_auto_auto]';
 
-    window.pageInit = () => {
-        const box = document.getElementById('items');
-        box.addEventListener('input', (e) => {
-            const t = e.target;
-            if (t.dataset.f !== 'qty') return;
-            rows[t.dataset.i].qty = t.value;
-            updateTotals();
-        });
-        box.addEventListener('change', (e) => {
-            const t = e.target;
-            if (t.dataset.f !== 'type') return;
-            rows[t.dataset.i].type = t.value;
-            render();
-        });
-        box.addEventListener('click', (e) => {
-            const b = e.target.closest('[data-del]');
-            if (!b) return;
-            rows.splice(Number(b.dataset.del), 1);
-            if (!rows.length) rows = [{
-                type: 'Plastik PET',
-                qty: 1
-            }];
-            render();
-        });
-        document.getElementById('add').addEventListener('click', () => {
-            rows.push({
-                type: 'Plastik PET',
-                qty: 1
+            // Susun pilihan <option> dari dataSampah dan simpan harga di atribut data-harga
+            const optionsHtml = ['<option value="">Pilih jenis sampah</option>'].concat(
+                dataSampah.map((item) => {
+                    const isSelected = String(item.id) === String(selectedId) ? 'selected' : '';
+                    return `<option value="${item.id}" data-harga="${item.harga}" ${isSelected}>${item.nama}</option>`;
+                })
+            ).join('');
+
+            // Isi struktur HTML untuk baris baru
+            row.innerHTML = `
+                <div>
+                    <label class="mb-1.5 block text-[11px] font-medium text-slate-500">Jenis sampah</label>
+                    <select class="pilih-sampah w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-leaf">
+                        ${optionsHtml}
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-[11px] font-medium text-slate-500">Jumlah (kg)</label>
+                    <input type="number" step="0.1" min="0" value="${berat}" placeholder="0"
+                        class="input-berat w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-leaf" />
+                </div>
+                <div class="pb-1 text-right sm:min-w-[84px]">
+                    <span class="block text-[10px] text-slate-400">Subtotal</span>
+                    <span class="subtotal-item text-xs font-bold text-pine">Rp 0</span>
+                </div>
+                <div class="pb-1">
+                    <button type="button" title="Hapus baris"
+                        class="btn-hapus-baris rounded-lg p-2 text-red-500 transition hover:bg-red-50 hover:text-red-600">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            // Ambil elemen di dalam baris yang baru dibuat
+            const selectEl = row.querySelector('.pilih-sampah');
+            const inputEl = row.querySelector('.input-berat');
+            const hapusEl = row.querySelector('.btn-hapus-baris');
+
+            // Hitung ulang otomatis saat jenis sampah diganti atau jumlah kg diketik
+            selectEl.addEventListener('change', hitungSemua);
+            inputEl.addEventListener('input', hitungSemua);
+
+            // Aksi saat tombol hapus di baris diklik
+            hapusEl.addEventListener('click', function () {
+                if (daftarBaris.querySelectorAll('.baris-item').length > 1) {
+                    // Jika baris lebih dari 1, hapus baris ini
+                    row.remove();
+                } else {
+                    // Jika tinggal 1 baris terakhir, cukup kosongkan isinya
+                    selectEl.value = '';
+                    inputEl.value = '';
+                }
+                hitungSemua();
             });
-            render();
-        });
-        document.getElementById('reset').addEventListener('click', () => {
-            rows = [{
-                type: 'Plastik PET',
-                qty: 1
-            }];
-            render();
-        });
-        render();
-    };
 
+            // Masukkan baris ke dalam wadah #daftar-baris
+            daftarBaris.appendChild(row);
+        }
+
+        // Menghitung subtotal tiap baris, total keseluruhan, dan jumlah jenis sampah aktif
+        function hitungSemua() {
+            let total = 0;
+            const jenisTerpilih = new Set(); // Set mencegah duplikat jika jenis sampah yang sama dipilih
+
+            daftarBaris.querySelectorAll('.baris-item').forEach((row) => {
+                const selectEl = row.querySelector('.pilih-sampah');
+                const inputEl = row.querySelector('.input-berat');
+                const subtotalEl = row.querySelector('.subtotal-item');
+
+                // Ambil harga dari option terpilih dan pastikan berat tidak negatif
+                const opt = selectEl.options[selectEl.selectedIndex];
+                const harga = Number(opt?.dataset?.harga || 0);
+                const berat = Math.max(0, Number(inputEl.value || 0));
+
+                // Hitung subtotal baris lalu tampilkan
+                const subtotal = Math.round(harga * berat);
+                subtotalEl.textContent = formatRupiah(subtotal);
+
+                // Tambahkan ke estimasi total
+                total += subtotal;
+
+                // Hitung sebagai jenis sampah terpilih jika jenis dipilih dan berat > 0
+                if (selectEl.value && berat > 0) {
+                    jenisTerpilih.add(selectEl.value);
+                }
+            });
+
+            // Update tampilan estimasi total dan jumlah jenis sampah di kartu kanan
+            totalEl.textContent = formatRupiah(total);
+            infoJenisEl.textContent = `${jenisTerpilih.size} jenis sampah dipilih`;
+        }
+
+        // Tambah baris kosong baru saat tombol "+ Tambah Baris" diklik
+        btnTambah.addEventListener('click', function () {
+            buatBaris('', '');
+            hitungSemua();
+        });
+
+        // Kembalikan ke 1 baris awal (sampah pertama, jumlah 1 kg) saat tombol "Reset" diklik
+       // Kembalikan ke 1 baris kosong (0) saat tombol "Reset" diklik
+        btnReset.addEventListener('click', function () {
+            daftarBaris.innerHTML = '';
+            buatBaris('', '');
+            hitungSemua();
+        });
+
+        // Tampilkan 1 baris kosong (0) saat halaman kalkulator pertama kali dibuka
+        buatBaris('', '');
+        hitungSemua();  
+    });
 </script>
-@endpush
-
 @endsection

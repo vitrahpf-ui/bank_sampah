@@ -88,6 +88,7 @@
                             <th class="px-6 py-3.5">STATUS</th>
                             <th class="px-6 py-3.5">BUKTI TRANSFER</th>
                             <th class="px-6 py-3.5 text-right">NOMINAL</th>
+                            <th class="px-6 py-3.5 text-center">DETAIL</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -132,10 +133,19 @@
                                 <td class="whitespace-nowrap px-6 py-4 text-right font-bold text-rose-600">
                                     -Rp {{ number_format($item->nominal, 0, ',', '.') }}
                                 </td>
+                                <td class="whitespace-nowrap px-6 py-4 text-center">
+                                    <a href="{{ route('nasabah.buku_tabungan.penarikan.show', $item->id) }}" title="Lihat detail penarikan"
+                                        class="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-pine">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-10 text-center text-xs text-slate-400">
+                                <td colspan="6" class="px-6 py-10 text-center text-xs text-slate-400">
                                     Belum ada riwayat penarikan saldo.
                                 </td>
                             </tr>

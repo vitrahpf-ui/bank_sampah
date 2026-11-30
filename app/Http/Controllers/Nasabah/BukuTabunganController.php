@@ -69,4 +69,12 @@ class BukuTabunganController extends Controller
 
         return view('nasabah.detail', compact('setoran'));
     }
+
+    public function showPenarikan(PenarikanSaldo $penarikan)
+    {
+
+    $penarikan->load('metodePencairan');
+
+    return view('nasabah.detail_penarikan', compact('penarikan'));
+}
 }

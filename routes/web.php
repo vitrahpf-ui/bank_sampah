@@ -94,6 +94,7 @@ Route::middleware(['auth', 'isNasabah'])->prefix('nasabah')->name('nasabah.')->g
     Route::post('/tarik_saldo', [TarikSaldoController::class, 'store'])->name('tarik_saldo.store');
     Route::get('/tabungan', [BukuTabunganController::class, 'index'])->name('buku_tabungan');
     Route::get('/tabungan/{setoran}', [BukuTabunganController::class, 'show'])->name('buku_tabungan.show');
+    Route::get('/tabungan/penarikan/{penarikan}', [BukuTabunganController::class, 'showPenarikan'])->name('buku_tabungan.penarikan.show');
     
 
     Route::get('/notifikasi', [NasabahNotifikasiController::class, 'index'])->name('notifikasi');

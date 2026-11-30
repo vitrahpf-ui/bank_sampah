@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
 use App\Models\JenisSampah;
+use App\Models\Notifikasi;
 use App\Models\Setoran;
 use App\Models\SetoranItem;
 use App\Models\User;
@@ -84,6 +85,7 @@ class SetoranController extends Controller
             ]);
 
             $totalSetoran = 0;
+            $totalBerat = 0;
 
             foreach ($validItems as $item) {
                 $sampah = JenisSampah::findOrFail($item['jenis_sampah_id']);
@@ -100,12 +102,21 @@ class SetoranController extends Controller
                 ]);
 
                 $totalSetoran += $subtotal;
+                $totalBerat += $berat;
             }
 
             $setoran->update(['total_harga' => $totalSetoran]);
 
             $nasabah = User::findOrFail($request->nasabah_id);
             $nasabah->increment('saldo', $totalSetoran);
+
+            Notifikasi::create([
+                'user_id' => $nasabah->id,
+                'role' => 'nasabah',
+                'judul' => 'Setoran ' . ($totalBerat + 0) . ' kg selesai ditimbang. Saldo bertambah Rp ' . number_format($totalSetoran, 0, ',', '.') . '.',
+                'url' => route('nasabah.buku_tabungan', ['tab' => 'setoran']),
+                'is_read' => false,
+            ]);
         });
 
         return redirect()

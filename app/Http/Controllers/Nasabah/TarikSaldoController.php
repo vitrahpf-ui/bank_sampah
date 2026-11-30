@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Nasabah;
 
 use App\Http\Controllers\Controller;
 use App\Models\MetodePencairan;
+use App\Models\Notifikasi;
 use App\Models\PenarikanSaldo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,14 +15,14 @@ class TarikSaldoController extends Controller
     {
         $user = Auth::user();
         $metodePencairans = MetodePencairan::where('aktif', true)
-        ->orderBy('nama')
-        ->get();
+            ->orderBy('nama')
+            ->get();
 
         $totalSaldo = (int) ($user->saldo ?? 0);
 
         $saldoDitahan = (int) PenarikanSaldo::where('nasabah_id', $user->id)
-        ->where('status', 'menunggu')
-        ->sum('nominal');
+            ->where('status', 'menunggu')
+            ->sum('nominal');
 
         $saldoTersedia = max(0, $totalSaldo - $saldoDitahan);
 
@@ -33,16 +34,17 @@ class TarikSaldoController extends Controller
         ));
     }
 
-    public function store(Request $request )
+    public function store(Request $request)
     {
         $user = Auth::user();
         $totalSaldo = (int) ($user->saldo ?? 0);
 
         $saldoDitahan = (int) PenarikanSaldo::where('nasabah_id', $user->id)
-        ->where('status', 'menunggu')
-        ->sum('nominal');
+            ->where('status', 'menunggu')
+            ->sum('nominal');
 
         $saldoTersedia = max(0, $totalSaldo - $saldoDitahan);
+
         $validated = $request->validate([
             'nominal' => ['required', 'integer', 'min:1', 'max:' . $saldoTersedia],
             'metode_pencairan_id' => ['required', 'exists:metode_pencairans,id'],
@@ -66,9 +68,26 @@ class TarikSaldoController extends Controller
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
+        $nominalFormatted = number_format((int) $validated['nominal'], 0, ',', '.');
+
+        Notifikasi::create([
+            'user_id' => $user->id,
+            'role' => 'petugas',
+            'judul' => 'Permintaan tarik saldo baru dari ' . ($user->name ?? 'Nasabah') . ', Rp ' . $nominalFormatted . '.',
+            'url' => route('petugas.penarikan.index', ['status' => 'menunggu']),
+            'is_read' => false,
+        ]);
+
+        Notifikasi::create([
+            'user_id' => $user->id,
+            'role' => 'nasabah',
+            'judul' => 'Permintaan tarik saldo Rp ' . $nominalFormatted . ' sedang menunggu persetujuan.',
+            'url' => route('nasabah.buku_tabungan', ['tab' => 'penarikan']),
+            'is_read' => false,
+        ]);
+
         return redirect()
-            ->route('nasabah.tabungan')
+            ->route('nasabah.buku_tabungan')
             ->with('success', 'Permintaan tarik saldo berhasil dikirim dan sedang menunggu persetujuan petugas.');
-    
     }
 }

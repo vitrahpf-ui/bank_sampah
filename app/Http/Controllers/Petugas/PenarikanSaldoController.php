@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notifikasi;
 use App\Models\PenarikanSaldo;
 use Illuminate\Http\Request;
 
@@ -36,7 +37,8 @@ class PenarikanSaldoController extends Controller
         return view('petugas.penarikan.bukti_transfer', compact('penarikan'));
     }
 
-    public function setujui(Request $request, PenarikanSaldo $penarikan) {
+    public function setujui(Request $request, PenarikanSaldo $penarikan)
+    {
         $request->validate([
             'bukti_transfer' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
@@ -46,7 +48,7 @@ class PenarikanSaldoController extends Controller
             'bukti_transfer.max' => 'Ukuran foto maksimal 5MB.',
         ]);
 
-        if($penarikan->status === 'menunggu') {
+        if ($penarikan->status === 'menunggu') {
             $nasabah = $penarikan->nasabah;
             $nasabah->saldo = max(0, (int) $nasabah->saldo - (int) $penarikan->nominal);
             $nasabah->save();
@@ -58,10 +60,19 @@ class PenarikanSaldoController extends Controller
             'bukti_transfer' => $pathBukti,
         ]);
 
+        $nominalFormatted = number_format((int) $penarikan->nominal, 0, ',', '.');
+
+        Notifikasi::create([
+            'user_id' => $penarikan->nasabah_id,
+            'role' => 'nasabah',
+            'judul' => "Permintaan tarik saldo Rp {$nominalFormatted} telah disetujui.",
+            'url' => route('nasabah.buku_tabungan', ['tab' => 'penarikan']),
+            'is_read' => false,
+        ]);
+
         return redirect()
             ->route('petugas.penarikan.index', ['status' => 'disetujui'])
             ->with('success', 'Penarikan disetujui dan bukti transfer berhasil disimpan.');
-
     }
 
     public function tolak(PenarikanSaldo $penarikan)
@@ -69,6 +80,16 @@ class PenarikanSaldoController extends Controller
         if ($penarikan->status === 'menunggu') {
             $penarikan->update([
                 'status' => 'ditolak',
+            ]);
+
+            $nominalFormatted = number_format((int) $penarikan->nominal, 0, ',', '.');
+
+            Notifikasi::create([
+                'user_id' => $penarikan->nasabah_id,
+                'role' => 'nasabah',
+                'judul' => "Permintaan tarik saldo Rp {$nominalFormatted} ditolak.",
+                'url' => route('nasabah.buku_tabungan', ['tab' => 'penarikan']),
+                'is_read' => false,
             ]);
         }
 

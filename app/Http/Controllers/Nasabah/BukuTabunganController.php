@@ -62,4 +62,11 @@ class BukuTabunganController extends Controller
             'penarikans'
         ));
     }
+
+     public function show(Setoran $setoran)
+    {
+        $setoran->load(['nasabah', 'petugas', 'items.jenisSampah']);
+
+        return view('nasabah.detail', compact('setoran'));
+    }
 }

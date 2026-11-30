@@ -7,8 +7,8 @@
 @section('content')
     @php
         $isPetugas = auth()->user()->role === 'petugas';
-        $routeBuka = $isPetugas ? 'petugas.notifikasi.buka' : 'nasabah.notifikasi.buka';
-        $routeBacaSemua = $isPetugas ? 'petugas.notifikasi.baca-semua' : 'nasabah.notifikasi.baca-semua';
+        $routeBuka =$isPetugas ? 'petugas.notifikasi.buka' : 'nasabah.notifikasi.buka';
+        $routeBacaSemua =$isPetugas ? 'petugas.notifikasi.baca_semua' : 'nasabah.notifikasi.baca_semua';
     @endphp
 
     <div class="space-y-5">

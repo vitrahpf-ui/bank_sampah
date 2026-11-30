@@ -10,6 +10,7 @@ use App\Http\Controllers\Nasabah\KalkulatorController;
 use App\Http\Controllers\Nasabah\TarikSaldoController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\NotifikasiController as PetugasNotifikasiController;
+use App\Http\Controllers\Nasabah\NotifikasiController as NasabahNotifikasiController;
 use App\Http\Controllers\Petugas\PenarikanSaldoController;
 use App\Http\Controllers\Petugas\SetoranController;
 use App\Http\Controllers\ProfileController;
@@ -78,7 +79,8 @@ Route::middleware(['auth', 'isPetugas'])->group(function () {
         ->name('petugas.penarikan.tolak');
 
     Route::get('/petugas/notifikasi', [PetugasNotifikasiController::class, 'index'])->name('petugas.notifikasi');
-    Route::get('/petugas/{id}/buka', [PetugasNotifikasiController::class, 'buka'])->name('petugas.buka');
+    Route::get('/petugas/{id}/buka', [PetugasNotifikasiController::class, 'buka'])->name('petugas.notifikasi.buka');
+    Route::post('/petugas/baca_semua', [PetugasNotifikasiController::class, 'bacaSemua'])->name('petugas.notifikasi.baca_semua');
 
 });
 
@@ -91,9 +93,17 @@ Route::middleware(['auth', 'isNasabah'])->prefix('nasabah')->name('nasabah.')->g
     Route::get('/tarik_saldo', [TarikSaldoController::class, 'index'])->name('tarik_saldo');
     Route::post('/tarik_saldo', [TarikSaldoController::class, 'store'])->name('tarik_saldo.store');
     Route::get('/tabungan', [BukuTabunganController::class, 'index'])->name('buku_tabungan');
+    Route::get('/tabungan/{setoran}', [BukuTabunganController::class, 'show'])->name('buku_tabungan.show');
+    
+
+    Route::get('/notifikasi', [NasabahNotifikasiController::class, 'index'])->name('notifikasi');
+    Route::get('/{id}/buka', [NasabahNotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::post('/baca_semua', [NasabahNotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
+
 
 
 });
+
 
 
 // kelola pengguna

@@ -148,7 +148,7 @@
                     </svg>
                     <span class="leading-tight">Riwayat Setoran</span>
                 </a>
-                <a href=""
+                <a href="{{route('petugas.notifikasi')}}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.notifikasi*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -206,7 +206,7 @@
                     </svg>
                     <span>Tarik Saldo</span>
                 </a>
-                <a href="#"
+                <a href="{{route('nasabah.notifikasi')}}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('nasabah.notifikasi*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

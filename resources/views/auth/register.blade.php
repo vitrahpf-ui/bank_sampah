@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Daftar – sampahPay</title>
+    <!-- Favicon (SVG daun hijau/lime) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23EAF1A0'/%3E%3Cpath d='M9.5 21.5c0-6.5 4.5-10.5 12-10.5 0 7.5-4 12-10.5 12-.6 0-1.1-.1-1.5-.2' fill='none' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 22.5 16 16' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,7 +58,7 @@
         <aside
             class="relative isolate hidden flex-col justify-between overflow-hidden bg-forest-dark p-10 text-white md:flex">
             <!-- Ganti dengan foto Anda: images/hero.jpg -->
-            <img src="images/hero.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover"
+            <img src="images/pohon.jpeg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover"
                 onerror="this.remove()" />
             <div class="absolute inset-0 -z-10 bg-forest-dark/80"></div>
 
@@ -77,7 +80,7 @@
         <!-- ===== PANEL KANAN ===== -->
         <main class="flex items-center justify-center bg-paper px-6 py-12">
             <div class="w-full max-w-[425px]">
-                <a href="index.html" class="mb-8 block text-xs font-semibold text-forest md:hidden">← Kembali ke
+                <a href="{{ url('/') }}" class="mb-8 block text-xs font-semibold text-forest md:hidden">← Kembali ke
                     Beranda</a>
 
                 <div class="flex items-center gap-2.5 font-head text-lg font-semibold text-forest">

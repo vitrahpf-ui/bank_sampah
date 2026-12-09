@@ -7,6 +7,9 @@
     <title>@yield('title', 'sampahPay')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Favicon (SVG daun hijau/lime) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23EAF1A0'/%3E%3Cpath d='M9.5 21.5c0-6.5 4.5-10.5 12-10.5 0 7.5-4 12-10.5 12-.6 0-1.1-.1-1.5-.2' fill='none' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 22.5 16 16' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
         rel="stylesheet" />
@@ -38,6 +41,73 @@
 <body class="bg-paper font-sans text-slate-600 antialiased" data-page="dashboard" data-title="Dashboard"
     data-crumb="Admin">
 
+    @php
+        $authUser = auth()->user();
+        $userName = $authUser->name ?? 'Pengguna';
+        $inisial = collect(explode(' ', trim($userName)))->filter()->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('');
+
+        $notifBelumDibaca = 0;
+        $tarikPendingCount = 0;
+
+        if ($authUser) {
+            if ($authUser->role === 'petugas') {
+                $notifBelumDibaca = \App\Models\Notifikasi::where('role', 'petugas')->where('is_read', false)->count();
+
+                if (\Illuminate\Support\Facades\Schema::hasTable('penarikan_saldos') && class_exists(\App\Models\PenarikanSaldo::class)) {
+                    $tarikPendingCount = \App\Models\PenarikanSaldo::where('status', 'menunggu')->count();
+                } elseif (class_exists(\App\Models\Penarikan::class)) {
+                    $tarikPendingCount = \App\Models\Penarikan::where('status', 'menunggu')->count();
+                }
+            } elseif ($authUser->role === 'nasabah') {
+                $notifBelumDibaca = \App\Models\Notifikasi::where('role', 'nasabah')->where('user_id', $authUser->id)->where('is_read', false)->count();
+            }
+        }
+
+        $notifRouteName = match ($authUser->role ?? '') {
+            'petugas' => 'petugas.notifikasi',
+            'nasabah' => 'nasabah.notifikasi',
+            default => null,
+        };
+
+        $routeTitleMap = [
+            'admin.dashboard' => ['Dashboard', 'SampahPay / Dashboard'],
+            'admin.laporan.index' => ['Laporan Bulanan', 'SampahPay / Laporan Bulanan'],
+            'admin.harga.index' => ['Harga Sampah', 'SampahPay / Harga Sampah'],
+            'admin.harga.create' => ['Tambah Harga Sampah', 'SampahPay / Harga Sampah / Tambah'],
+            'admin.harga.edit' => ['Ubah Harga Sampah', 'SampahPay / Harga Sampah / Ubah'],
+            'admin.pengguna' => ['Kelola Pengguna', 'SampahPay / Kelola Pengguna'],
+            'admin.petugas.create' => ['Tambah Petugas', 'SampahPay / Kelola Pengguna / Tambah Petugas'],
+            'petugas.dashboard' => ['Beranda', 'SampahPay / Beranda'],
+            'petugas.setoran.create' => ['Input Setoran', 'SampahPay / Input Setoran'],
+            'petugas.setoran.index' => ['Riwayat Setoran', 'SampahPay / Riwayat Setoran'],
+            'petugas.setoran.edit' => ['Edit Setoran', 'SampahPay / Riwayat Setoran / Edit'],
+            'petugas.setoran.show' => ['Detail Setoran', 'SampahPay / Riwayat Setoran / Detail'],
+            'petugas.penarikan.index' => ['Tarik Saldo', 'SampahPay / Tarik Saldo'],
+            'petugas.penarikan.form_setujui' => ['Bukti Transfer', 'SampahPay / Tarik Saldo / Bukti Transfer'],
+            'petugas.notifikasi' => ['Notifikasi', 'SampahPay / Notifikasi'],
+            'nasabah.dashboard' => ['Beranda', 'SampahPay / Beranda'],
+            'nasabah.buku_tabungan' => ['Buku Tabungan', 'SampahPay / Tabungan'],
+            'nasabah.buku_tabungan.penarikan.show' => ['Detail Penarikan Saldo', 'SampahPay / Tabungan / Detail Penarikan'],
+            'nasabah.tabungan.show' => ['Detail Setoran', 'SampahPay / Tabungan / Detail'],
+            'nasabah.kalkulator' => ['Kalkulator', 'SampahPay / Kalkulator'],
+            'nasabah.tarik_saldo' => ['Tarik Saldo', 'SampahPay / Tarik Saldo'],
+            'nasabah.notifikasi' => ['Notifikasi', 'SampahPay / Notifikasi'],
+            'profile.index' => ['Profil', 'SampahPay / Profil'],
+        ];
+
+        $currentRouteName = request()->route()?->getName();
+        [$mappedTitle, $mappedCrumb] = $routeTitleMap[$currentRouteName] ?? ['Dashboard', 'SampahPay'];
+
+        $crumbSection = trim($__env->yieldContent('crumb')) ?: trim($__env->yieldContent('breadcrumb'));
+        $headerTitle = trim($__env->yieldContent('header_title'))
+            ?: (trim($__env->yieldContent('page_title'))
+            ?: (trim($__env->yieldContent('title')) ?: $mappedTitle));
+
+        $breadcrumbText = $crumbSection
+            ? (str_starts_with(strtolower($crumbSection), 'sampahpay') ? $crumbSection : 'SampahPay / ' . $crumbSection)
+            : $mappedCrumb;
+    @endphp
+
     <div class="min-h-screen md:pl-[200px]">
 
         <!-- ===== SIDEBAR ===== -->
@@ -55,7 +125,7 @@
             </a>
 
             <!-- nav admin -->
-            @if(auth()->check() && auth()->user()->role === 'admin')
+            @if($authUser && $authUser->role === 'admin')
             <nav class="mt-5 flex flex-1 flex-col gap-1" aria-label="Menu admin">
                 <a href="{{ route('admin.dashboard') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('admin.dashboard') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
@@ -107,7 +177,7 @@
             </nav>
 
             <!-- nav petugas -->
-            @elseif(auth()->check() && auth()->user()->role === 'petugas')
+            @elseif($authUser && $authUser->role === 'petugas')
             <nav class="mt-5 flex flex-1 flex-col gap-1" aria-label="Menu petugas">
                 <a href="{{ route('petugas.dashboard') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.dashboard') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
@@ -128,7 +198,7 @@
                     <span class="leading-tight">Input Setoran</span>
                 </a>
                 <a href="{{ route('petugas.penarikan.index')}}"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.tarik.*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
+                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.penarikan.*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10" />
@@ -136,8 +206,10 @@
                             d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 1-3 2.25s1.3 2 3 2 3 .8 3 2-1.3 2.25-3 2.25a3 3 0 0 1-3-1.5M12 6v2M12 16v2" />
                     </svg>
                     <span class="leading-tight">Tarik Saldo</span>
-                    <span id="badge-tarik"
-                        class="ml-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] font-bold text-pine">3</span>
+                    @if ($tarikPendingCount > 0)
+                        <span id="badge-tarik"
+                            class="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] font-bold text-pine">{{ $tarikPendingCount }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('petugas.setoran.index') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.setoran.index') || request()->routeIs('petugas.setoran.edit') || request()->routeIs('petugas.setoran.show') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
@@ -148,13 +220,18 @@
                     </svg>
                     <span class="leading-tight">Riwayat Setoran</span>
                 </a>
-                <a href="{{route('petugas.notifikasi')}}"
+                <a href="{{ route('petugas.notifikasi') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('petugas.notifikasi*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                     </svg>
                     <span class="leading-tight">Notifikasi</span>
+                    @if ($notifBelumDibaca > 0)
+                        <span class="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] font-bold text-pine">
+                            {{ $notifBelumDibaca }}
+                        </span>
+                    @endif
                 </a>
                 <a href="{{ route('profile.index') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium {{ request()->routeIs('profile.*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
@@ -180,7 +257,7 @@
                     <span>Beranda</span>
                 </a>
                 <a href="{{ route('nasabah.buku_tabungan')}}"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('nasabah.riwayat*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('nasabah.buku_tabungan*') || request()->routeIs('nasabah.tabungan*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
@@ -206,7 +283,7 @@
                     </svg>
                     <span>Tarik Saldo</span>
                 </a>
-                <a href="{{route('nasabah.notifikasi')}}"
+                <a href="{{ route('nasabah.notifikasi') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('nasabah.notifikasi*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -214,6 +291,11 @@
                         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                     </svg>
                     <span>Notifikasi</span>
+                    @if ($notifBelumDibaca > 0)
+                        <span class="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] font-bold text-pine">
+                            {{ $notifBelumDibaca }}
+                        </span>
+                    @endif
                 </a>
                 <a href="{{ route('profile.index') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('profile.*') ? 'bg-leaf text-white' : 'text-white/90 hover:bg-white/10' }}">
@@ -241,11 +323,6 @@
                 </button>
             </form>
 
-            @php
-                $authUser = auth()->user();
-                $userName = $authUser->name ?? 'Pengguna';
-                $inisial = collect(explode(' ', trim($userName)))->filter()->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('');
-            @endphp
             <div class="flex items-center gap-2.5 border-t border-white/15 px-2 pb-2 pt-4">
                 @if ($authUser && $authUser->foto)
                     <img src="{{ Storage::disk('public')->url($authUser->foto) }}" alt="{{ $userName }}"
@@ -266,23 +343,93 @@
 
         <!-- ===== HEADER ===== -->
         <header
-            class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-slate-200 bg-white px-5 md:px-6">
-            <div>
-                <p class="text-[11px] text-slate-400">@yield('breadcrumb', 'SampahPay')</p>
-                <h2 class="font-display text-[17px] font-semibold text-forest">@yield('header_title', 'Dashboard')</h2>
+            class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-5 md:px-6">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button type="button" id="menu-btn" aria-label="Buka menu navigasi" aria-controls="side" aria-expanded="false"
+                    class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-forest transition hover:bg-slate-50 md:hidden">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="min-w-0">
+                    <p class="truncate text-[11px] text-slate-400">{{ $breadcrumbText }}</p>
+                    <h2 class="truncate font-display text-[16px] font-semibold text-forest sm:text-[17px]">{{ $headerTitle }}</h2>
+                </div>
             </div>
-            <div class="text-xs font-medium text-forest">
-                {{ $userName }}
+
+            <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+                @if ($notifRouteName)
+                    <a href="{{ route($notifRouteName) }}" aria-label="Notifikasi"
+                        class="relative grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-paper text-forest transition hover:border-leaf hover:bg-lime/40">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                        </svg>
+                        @if ($notifBelumDibaca > 0)
+                            <span
+                                class="absolute -top-1 -right-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-lime ring-2 ring-white">
+                                {{ $notifBelumDibaca }}
+                            </span>
+                        @endif
+                    </a>
+                @endif
+
+                <div class="max-w-[110px] truncate text-xs font-medium text-forest sm:max-w-none">
+                    {{ $userName }}
+                </div>
             </div>
         </header>
 
         <!-- ===== KONTEN HALAMAN ===== -->
-        <main class="px-5 py-6 md:px-8">
+        <main class="overflow-x-clip px-4 py-5 sm:px-5 sm:py-6 md:px-8">
             @yield('content')
         </main>
     </div>
 
-   
+    <script>
+        (function () {
+            const side = document.getElementById('side');
+            const scrim = document.getElementById('scrim');
+            const menuBtn = document.getElementById('menu-btn');
+
+            if (!side || !scrim || !menuBtn) return;
+
+            function openSidebar() {
+                side.classList.remove('-translate-x-full');
+                scrim.classList.remove('hidden');
+                menuBtn.setAttribute('aria-expanded', 'true');
+                document.body.classList.add('overflow-hidden', 'md:overflow-auto');
+            }
+
+            function closeSidebar() {
+                side.classList.add('-translate-x-full');
+                scrim.classList.add('hidden');
+                menuBtn.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('overflow-hidden', 'md:overflow-auto');
+            }
+
+            menuBtn.addEventListener('click', () => {
+                const isClosed = side.classList.contains('-translate-x-full');
+                isClosed ? openSidebar() : closeSidebar();
+            });
+
+            scrim.addEventListener('click', closeSidebar);
+
+            side.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 768) closeSidebar();
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !side.classList.contains('-translate-x-full')) {
+                    closeSidebar();
+                }
+            });
+        })();
+    </script>
+
 </body>
 
 </html>

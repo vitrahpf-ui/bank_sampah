@@ -43,6 +43,6 @@ class NotifikasiController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        return redirect()->route('nasabah.notifikasi.index');
+        return redirect()->route('nasabah.notifikasi');
     }
 }

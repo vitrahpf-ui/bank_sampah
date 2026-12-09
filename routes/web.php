@@ -112,5 +112,5 @@ Route::middleware(['auth', 'isNasabah'])->prefix('nasabah')->name('nasabah.')->g
 
 // akses di batasi
 Route::get('/akun-dinonaktifkan', function () {
-    return view('error.nonaktif');
+    return view('all.nonaktif');
 })->name('akun.dinonaktifkan');

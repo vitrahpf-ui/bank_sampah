@@ -51,7 +51,7 @@
             <p class="rounded-lg bg-[#EEF0E6] px-4 py-3 text-xs text-forest">Harga baru tidak mengubah nilai setoran
                 yang sudah tercatat.</p>
             <div class="flex items-center justify-end gap-3 pt-2">
-                <a href="harga.html" class="px-3 py-2.5 text-xs font-semibold text-forest hover:underline">Batal</a>
+                <a href="{{route('admin.harga.index')}}" class="px-3 py-2.5 text-xs font-semibold text-forest hover:underline">Batal</a>
                 <button type="submit" id="simpan"
                     class="rounded-lg bg-forest px-5 py-3 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50">Simpan
                     Harga</button>

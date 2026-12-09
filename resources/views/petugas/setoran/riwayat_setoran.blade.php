@@ -42,8 +42,8 @@
     @endif
 </form>
 
-<div class="mt-4 overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
-    <table class="w-full text-left text-[13px]">
+<div class="mt-4 overflow-x-auto rounded-xl bg-white ring-1 ring-black/5">
+    <table class="w-full min-w-[640px] text-left text-[13px]">
         <thead class="bg-[#EEF0E6] text-[10px] font-semibold uppercase tracking-wider text-gray-500">
             <tr>
                 <th class="px-5 py-3">Tanggal</th>
@@ -73,16 +73,15 @@
                 <td class="px-5 py-4 font-semibold text-pine">
                     Rp {{ number_format((int) $setoran->total_harga, 0, ',', '.') }}
                 </td>
-              <td class="px-5 py-4">
+                <td class="px-5 py-4">
                     <span class="inline-flex items-center gap-4 text-[13px] font-semibold">
-                        <a href="{{ route('petugas.setoran.show', $setoran->id) }}"
-                            class="inline-flex items-center gap-1 text-pine hover:underline">
-                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        <a href="{{ route('petugas.setoran.show', $setoran->id) }}" title="Detail setoran"
+                            aria-label="Detail setoran" class="text-slate-400 hover:text-pine">
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                                 <circle cx="12" cy="12" r="3" />
                             </svg>
-                            <span>Detail</span>
                         </a>
 
                         <a href="{{ route('petugas.setoran.edit', $setoran) }}"

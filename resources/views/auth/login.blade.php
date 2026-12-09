@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login – sampahPay</title>
 
+    <!-- Favicon (SVG daun hijau/lime) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23EAF1A0'/%3E%3Cpath d='M9.5 21.5c0-6.5 4.5-10.5 12-10.5 0 7.5-4 12-10.5 12-.6 0-1.1-.1-1.5-.2' fill='none' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 22.5 16 16' stroke='%232F5629' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -33,7 +37,6 @@
                 },
             },
         }
-
     </script>
 </head>
 
@@ -54,8 +57,8 @@
         <!-- ===== PANEL KIRI ===== -->
         <aside
             class="relative isolate hidden flex-col justify-between overflow-hidden bg-forest-dark p-8 text-white md:flex">
-            <!-- Ganti dengan foto Anda: images/hero.jpg -->
-            <img src="images/hero.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover"
+            <img src="{{ asset('images/pohon.jpeg') }}" alt=""
+                class="absolute inset-0 -z-20 h-full w-full object-cover"
                 onerror="this.remove()" />
             <div class="absolute inset-0 -z-10 bg-forest-dark/80"></div>
 
@@ -64,7 +67,8 @@
             <div class="max-w-md pb-24">
                 <div class="flex items-center gap-2.5 font-head text-xl font-semibold">
                     <svg class="h-7 w-7">
-                        <use href="#i-logo" /></svg> sampahPay
+                        <use href="#i-logo" />
+                    </svg> sampahPay
                 </div>
                 <h1 class="mt-6 font-head text-4xl font-semibold leading-[1.35]">Sampah hari ini, harapan untuk esok.
                 </h1>
@@ -82,7 +86,8 @@
 
                 <div class="flex items-center gap-2.5 font-head text-lg font-semibold text-forest">
                     <svg class="h-7 w-7">
-                        <use href="#i-logo" /></svg> sampahPay
+                        <use href="#i-logo" />
+                    </svg> sampahPay
                 </div>
                 <h2 class="mt-8 font-head text-[22px] font-semibold text-forest">Selamat datang kembali</h2>
                 <p class="mt-2 text-xs text-slate-500">Masuk untuk melanjutkan langkah baikmu.</p>
@@ -102,9 +107,10 @@
                 @endif
 
                 <form action="{{ route('login') }}" method="post" class="mt-6 space-y-4">
+                    @csrf
                     <div>
                         <label for="email" class="mb-1.5 block text-xs font-semibold text-forest">Email</label>
-                        <input id="email" name="email" type="email" placeholder="name@email.com" autocomplete="email"
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="name@email.com" autocomplete="email"
                             class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs placeholder:text-slate-400 focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30" />
                     </div>
 
@@ -136,9 +142,6 @@
                     Belum punya akun? <a href="{{ route('register') }}"
                         class="font-semibold text-leaf hover:underline">Daftar</a>
                 </p>
-
-
-
             </div>
         </main>
     </div>
@@ -149,7 +152,6 @@
         document.getElementById('toggle').addEventListener('click', () => {
             pw.type = pw.type === 'password' ? 'text' : 'password';
         });
-
     </script>
 </body>
 

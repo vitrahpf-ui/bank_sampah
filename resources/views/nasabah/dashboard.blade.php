@@ -88,28 +88,22 @@
                     aria-hidden="true">→</span>
             </a>
 
-            <a href="{{ route('nasabah.buku_tabungan', ['tab' => 'setoran']) }}"
-                class="group flex flex-1 items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-forest/40">
-                <div class="flex items-center gap-3.5">
-                    <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F8E8] text-forest">
+            <a href="{{ route('nasabah.buku_tabungan') }}"
+                class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 transition hover:border-leaf/50 hover:bg-slate-50/70">
+                <div class="flex items-center gap-4">
+                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#EEF5E6] text-forest">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path
-                                d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                         </svg>
-                    </div>
+                    </span>
                     <div>
-                        <span
-                            class="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">DAMPAKMU</span>
-                        <span class="mt-0.5 block text-sm font-bold text-pine">
-                            {{ number_format($totalKgDisetor, 2, ',', '.') }} kg disetor
-                        </span>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Pintasan</p>
+                        <p class="font-head text-base font-semibold text-forest">Buku Tabungan</p>
                     </div>
                 </div>
-                <span class="text-sm text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-pine"
-                    aria-hidden="true">→</span>
+                <span class="text-slate-400" aria-hidden="true">→</span>
             </a>
         </div>
     </div>

@@ -52,6 +52,7 @@ class LaporanBulananController extends Controller
 
         $detailRows = [];
         $rekapJenis = [];
+        $rekapJenisDetail = [];
         $transaksiRows = [];
         $totalBeratKg = 0.0;
         $totalNilai = 0;
@@ -91,6 +92,18 @@ class LaporanBulananController extends Controller
                 }
 
                 $rekapJenis[$namaJenis] = ($rekapJenis[$namaJenis] ?? 0) + $subtotal;
+
+                if (!isset($rekapJenisDetail[$namaJenis])) {
+                    $rekapJenisDetail[$namaJenis] = [
+                        'nama' => $namaJenis,
+                        'jumlah' => 0.0,
+                        'satuan' => $satuan,
+                        'subtotal' => 0,
+                    ];
+                }
+                $rekapJenisDetail[$namaJenis]['jumlah'] += $jumlah;
+                $rekapJenisDetail[$namaJenis]['subtotal'] += $subtotal;
+
                 $subtotalPerSetoran += $subtotal;
                 $totalNilai += $subtotal;
                 $matchedSetoranIds[$setoran->id] = true;
@@ -147,6 +160,7 @@ class LaporanBulananController extends Controller
             'nasabahList' => $nasabahList,
             'detailRows' => $detailRows,
             'rekapJenis' => $rekapJenis,
+            'rekapJenisDetail' => $rekapJenisDetail,
             'transaksiRows' => $transaksiRows,
             'totalBeratKg' => $totalBeratKg,
             'totalNilai' => $totalNilai,

@@ -113,11 +113,19 @@
       <div class="mt-7">
         <h3 class="text-xs font-semibold text-forest">Rekap per jenis sampah</h3>
         <ul class="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-100 bg-paper/50 px-3 text-xs text-forest">
-          @forelse ($rekapJenis as $namaJenis => $subtotalJenis)
+          @forelse ($rekapJenisDetail as $itemJenis)
+            @php
+              $jumlahFormat = rtrim(rtrim(number_format((float) $itemJenis['jumlah'], 2, ',', '.'), '0'), ',');
+            @endphp
             <li class="flex items-center justify-between gap-4 py-2.5">
-              <span class="font-medium text-slate-700">{{ $namaJenis }}</span>
+              <div>
+                <span class="font-medium text-slate-700">{{ $itemJenis['nama'] }}</span>
+                <span class="ml-1.5 text-[11px] text-slate-400">
+                  ({{ $jumlahFormat }} {{ $itemJenis['satuan'] }})
+                </span>
+              </div>
               <span class="font-semibold text-forest">
-                Rp {{ number_format((int) $subtotalJenis, 0, ',', '.') }}
+                Rp {{ number_format((int) $itemJenis['subtotal'], 0, ',', '.') }}
               </span>
             </li>
           @empty

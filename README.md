@@ -1,95 +1,94 @@
 # Bank Sampah
 
-Aplikasi pengelolaan bank sampah berbasis web yang dibangun dengan Laravel. Sistem ini menghubungkan admin, petugas, dan nasabah dalam pencatatan setoran sampah, pengelolaan harga, penarikan saldo, laporan, profil, dan notifikasi.
+## Deskripsi Singkat
 
-## Fitur
-- Login dan register
-- Reset password
-- Laporan dan export pdf
-- Grafik dan statistik
-- kalkulasi otomatis saat input harga nasabah (petugas)
-- approval tarik saldo
-- request tarik saldo
-- buku tabungan (riwayat)
-- kalkulator estimasi harga (nasabah)
-- Notifikasi
-- Filter
+Bank Sampah adalah aplikasi web untuk mengelola aktivitas bank sampah secara digital. Aplikasi ini memfasilitasi admin, petugas, dan nasabah dalam pencatatan setoran sampah, pengelolaan harga sampah, pencairan saldo, laporan bulanan, profil pengguna, dan notifikasi.
 
+## Fitur Utama
 
 ### Admin
 - Dashboard ringkasan data
 - Pengelolaan pengguna petugas
-- Mengaktifkan atau menonaktifkan akun
-- Pengelolaan jenis dan harga sampah
-- Laporan bulanan setoran dan pratinjau laporan
+- Pengaktifan dan penonaktifan akun
+- Pengelolaan jenis serta harga sampah
+- Penyajian laporan bulanan
 
 ### Petugas
 - Dashboard aktivitas
-- Input setoran nasabah
-- Pilih jenis sampah dan menghitung nilai setoran
-- Melihat, mengubah, dan menghapus riwayat setoran
-- Memproses persetujuan atau penolakan penarikan saldo
-- Mengelola notifikasi
+- Pencatatan setoran sampah nasabah
+- Pengelolaan riwayat setoran
+- Persetujuan atau penolakan penarikan saldo
+- Pengelolaan notifikasi
 
 ### Nasabah
-- Dashboard saldo dan informasi tabungan
+- Dashboard saldo dan riwayat tabungan
 - Kalkulator estimasi nilai sampah
-- Buku tabungan beserta detail setoran dan penarikan
-- Pengajuan penarikan saldo beserta bukti pencairan
-- Notifikasi
-- Pengelolaan profil dan foto
+- Buku tabungan beserta detail setoran
+- Pengajuan penarikan saldo
+- Penerimaan notifikasi
+- Pengelolaan profil
 
-## Teknologi
+## Teknologi yang Digunakan
 
 - PHP 8.3
 - Laravel 13
 - Blade Template
-- SQLite atau MySQL/MariaDB
-- Tailwind CSS 4 dan Vite
-- DomPDF untuk laporan PDF
-- PHPUnit untuk pengujian
+- SQLite / MySQL
+- Tailwind CSS 4
+- Vite
+- DomPDF
 
-## Persyaratan
+## Cara Instalasi
+
+### Persyaratan
 
 - PHP 8.3 atau lebih baru
 - Composer
 - Node.js dan npm
-- XAMPP dengan Apache dan PHP
-- Ekstensi PHP yang umum digunakan oleh Laravel, seperti `pdo_sqlite` atau `pdo_mysql`
+- XAMPP atau MySQL jika tidak menggunakan SQLite
 
-## Instalasi di Windows dengan XAMPP
+### Langkah Instalasi
 
-1. Pindahkan atau clone project ke folder web XAMPP:
+1. Masuk ke folder proyek:
 
    ```powershell
-   cd C:\xampp\htdocs
-   git clone <URL_REPOSITORY> bank_sampah
    cd C:\xampp\htdocs\bank_sampah
    ```
 
-2. Instal dependensi PHP dan JavaScript:
+2. Instal dependensi:
 
    ```powershell
    composer install
    npm install
    ```
 
-3. Buat file environment:
+3. Buat file konfigurasi:
 
    ```powershell
    Copy-Item .env.example .env
    php artisan key:generate
    ```
 
-4. Siapkan database.
-
-   Default project menggunakan SQLite dan menyertakan file `database/database.sqlite`. Pastikan baris berikut tersedia di `.env`:
+4. Konfigurasi database SQLite pada `.env`:
 
    ```dotenv
    DB_CONNECTION=sqlite
    ```
 
-   Jalankan migrasi dan seeder:
+   Pastikan file `database/database.sqlite` tersedia.
+
+   Jika menggunakan MySQL, ubah konfigurasi database pada `.env`:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=bank_sampah
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. Jalankan migrasi dan seeder:
 
    ```powershell
    php artisan migrate --seed
@@ -97,123 +96,50 @@ Aplikasi pengelolaan bank sampah berbasis web yang dibangun dengan Laravel. Sist
    php artisan storage:link
    ```
 
-   Untuk reset database lengkap saat pengembangan:
-
-   ```powershell
-   php artisan migrate:fresh --seed
-   php artisan db:seed --class=MetodePencairanSeeder
-   ```
-
-5. Build aset frontend:
+6. Bangun aset frontend:
 
    ```powershell
    npm run build
    ```
 
-6. Jalankan aplikasi melalui Apache XAMPP atau server bawaan Laravel:
+## Cara Menjalankan Project
 
-   ```powershell
-   php artisan serve
-   ```
+### Menggunakan Laravel Artisan
 
-   Akses melalui `http://127.0.0.1:8000`, atau gunakan URL virtual host dari Apache XAMPP.
+```powershell
+php artisan serve
+```
 
-Untuk mode pengembangan sekaligus menjalankan server aplikasi, antrean, log, dan Vite:
+Buka aplikasi melalui `http://127.0.0.1:8000`.
+
+### Menggunakan Mode Pengembangan
 
 ```powershell
 composer run dev
 ```
 
-## Akun Seeder
+Perintah tersebut menjalankan server aplikasi, antrean, log Laravel, dan Vite secara bersamaan.
 
-Password untuk semua akun bawaan adalah `password123`.
+### Akun untuk Pengujian
 
-| Peran | Email | Password |
-|---|---|---|
-| Admin | `admin@gmail.com` | `password123` |
-| Petugas | `petugas@gmail.com` | `password123` |
-| Nasabah | `nasabah@gmail.com` | `password123` |
+Password untuk semua akun berikut adalah `password123`.
 
-Jangan gunakan akun bawaan pada lingkungan produksi.
+| Peran | Email |
+|---|---|
+| Admin | `admin@gmail.com` |
+| Petugas | `petugas@gmail.com` |
+| Nasabah | `nasabah@gmail.com` |
 
-## Konfigurasi Database
+## Preview Tampilan
 
-### SQLite
+Preview tampilan dapat ditambahkan dengan menyimpan tangkapan layar pada folder `docs/screenshots/` lalu menampilkan gambar pada README, misalnya:
 
-```dotenv
-DB_CONNECTION=sqlite
+```markdown
+![Dashboard](docs/screenshots/dashboard.png)
 ```
 
-Pastikan file `database/database.sqlite` tersedia.
-
-### MySQL/MariaDB
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=bank_sampah
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Lalu buat database `bank_sampah` dan jalankan:
+## Perintah Pengujian
 
 ```powershell
-php artisan migrate --seed
-php artisan db:seed --class=MetodePencairanSeeder
-```
-
-## Struktur Direktori Utama
-
-```text
-app/Http/Controllers/  # Controller admin, petugas, nasabah, dan autentikasi
-app/Http/Middleware/   # Middleware hak akses berdasarkan role
-app/Models/            # Model setoran, penarikan, sampah, dan pengguna
-database/migrations/   # Struktur tabel database
-database/seeders/      # Data awal pengguna dan jenis sampah
-resources/views/       # Tampilan Blade untuk setiap role
-routes/web.php         # Rute aplikasi
-public/                # Entry point dan aset publik
-```
-
-## Perintah Berguna
-
-```powershell
-# Jalankan migrasi
-php artisan migrate
-
-# Migrasi dan isi data awal
-php artisan migrate --seed
-
-# Isi metode pencairan
-php artisan db:seed --class=MetodePencairanSeeder
-
-# Jalankan server aplikasi
-php artisan serve
-
-# Jalankan pengembangan frontend
-npm run dev
-
-# Build aset produksi
-npm run build
-
-# Jalankan pengujian
 php artisan test
-
-# Format kode PHP
-./vendor/bin/pint
-
-# Bersihkan cache konfigurasi
-php artisan optimize:clear
 ```
-
-## Pengujian
-
-```powershell
-composer test
-```
-
-## Lisensi
-
-Project ini menggunakan lisensi MIT sebagaimana skeleton Laravel. Lihat [MIT License](https://opensource.org/licenses/MIT) untuk informasi lisensi.

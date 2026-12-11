@@ -1,58 +1,219 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Bank Sampah
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pengelolaan bank sampah berbasis web yang dibangun dengan Laravel. Sistem ini menghubungkan admin, petugas, dan nasabah dalam pencatatan setoran sampah, pengelolaan harga, penarikan saldo, laporan, profil, dan notifikasi.
 
-## About Laravel
+## Fitur
+- Login dan register
+- Reset password
+- Laporan dan export pdf
+- Grafik dan statistik
+- kalkulasi otomatis saat input harga nasabah (petugas)
+- approval tarik saldo
+- request tarik saldo
+- buku tabungan (riwayat)
+- kalkulator estimasi harga (nasabah)
+- Notifikasi
+- Filter
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin
+- Dashboard ringkasan data
+- Pengelolaan pengguna petugas
+- Mengaktifkan atau menonaktifkan akun
+- Pengelolaan jenis dan harga sampah
+- Laporan bulanan setoran dan pratinjau laporan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Petugas
+- Dashboard aktivitas
+- Input setoran nasabah
+- Pilih jenis sampah dan menghitung nilai setoran
+- Melihat, mengubah, dan menghapus riwayat setoran
+- Memproses persetujuan atau penolakan penarikan saldo
+- Mengelola notifikasi
 
-## Learning Laravel
+### Nasabah
+- Dashboard saldo dan informasi tabungan
+- Kalkulator estimasi nilai sampah
+- Buku tabungan beserta detail setoran dan penarikan
+- Pengajuan penarikan saldo beserta bukti pencairan
+- Notifikasi
+- Pengelolaan profil dan foto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3
+- Laravel 13
+- Blade Template
+- SQLite atau MySQL/MariaDB
+- Tailwind CSS 4 dan Vite
+- DomPDF untuk laporan PDF
+- PHPUnit untuk pengujian
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Persyaratan
 
-## Agentic Development
+- PHP 8.3 atau lebih baru
+- Composer
+- Node.js dan npm
+- XAMPP dengan Apache dan PHP
+- Ekstensi PHP yang umum digunakan oleh Laravel, seperti `pdo_sqlite` atau `pdo_mysql`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi di Windows dengan XAMPP
 
-```bash
-composer require laravel/boost --dev
+1. Pindahkan atau clone project ke folder web XAMPP:
 
-php artisan boost:install
+   ```powershell
+   cd C:\xampp\htdocs
+   git clone <URL_REPOSITORY> bank_sampah
+   cd C:\xampp\htdocs\bank_sampah
+   ```
+
+2. Instal dependensi PHP dan JavaScript:
+
+   ```powershell
+   composer install
+   npm install
+   ```
+
+3. Buat file environment:
+
+   ```powershell
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
+
+4. Siapkan database.
+
+   Default project menggunakan SQLite dan menyertakan file `database/database.sqlite`. Pastikan baris berikut tersedia di `.env`:
+
+   ```dotenv
+   DB_CONNECTION=sqlite
+   ```
+
+   Jalankan migrasi dan seeder:
+
+   ```powershell
+   php artisan migrate --seed
+   php artisan db:seed --class=MetodePencairanSeeder
+   php artisan storage:link
+   ```
+
+   Untuk reset database lengkap saat pengembangan:
+
+   ```powershell
+   php artisan migrate:fresh --seed
+   php artisan db:seed --class=MetodePencairanSeeder
+   ```
+
+5. Build aset frontend:
+
+   ```powershell
+   npm run build
+   ```
+
+6. Jalankan aplikasi melalui Apache XAMPP atau server bawaan Laravel:
+
+   ```powershell
+   php artisan serve
+   ```
+
+   Akses melalui `http://127.0.0.1:8000`, atau gunakan URL virtual host dari Apache XAMPP.
+
+Untuk mode pengembangan sekaligus menjalankan server aplikasi, antrean, log, dan Vite:
+
+```powershell
+composer run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Akun Seeder
 
-## Contributing
+Password untuk semua akun bawaan adalah `password123`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@gmail.com` | `password123` |
+| Petugas | `petugas@gmail.com` | `password123` |
+| Nasabah | `nasabah@gmail.com` | `password123` |
 
-## Code of Conduct
+Jangan gunakan akun bawaan pada lingkungan produksi.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Konfigurasi Database
 
-## Security Vulnerabilities
+### SQLite
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+DB_CONNECTION=sqlite
+```
 
-## License
+Pastikan file `database/database.sqlite` tersedia.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### MySQL/MariaDB
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=bank_sampah
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Lalu buat database `bank_sampah` dan jalankan:
+
+```powershell
+php artisan migrate --seed
+php artisan db:seed --class=MetodePencairanSeeder
+```
+
+## Struktur Direktori Utama
+
+```text
+app/Http/Controllers/  # Controller admin, petugas, nasabah, dan autentikasi
+app/Http/Middleware/   # Middleware hak akses berdasarkan role
+app/Models/            # Model setoran, penarikan, sampah, dan pengguna
+database/migrations/   # Struktur tabel database
+database/seeders/      # Data awal pengguna dan jenis sampah
+resources/views/       # Tampilan Blade untuk setiap role
+routes/web.php         # Rute aplikasi
+public/                # Entry point dan aset publik
+```
+
+## Perintah Berguna
+
+```powershell
+# Jalankan migrasi
+php artisan migrate
+
+# Migrasi dan isi data awal
+php artisan migrate --seed
+
+# Isi metode pencairan
+php artisan db:seed --class=MetodePencairanSeeder
+
+# Jalankan server aplikasi
+php artisan serve
+
+# Jalankan pengembangan frontend
+npm run dev
+
+# Build aset produksi
+npm run build
+
+# Jalankan pengujian
+php artisan test
+
+# Format kode PHP
+./vendor/bin/pint
+
+# Bersihkan cache konfigurasi
+php artisan optimize:clear
+```
+
+## Pengujian
+
+```powershell
+composer test
+```
+
+## Lisensi
+
+Project ini menggunakan lisensi MIT sebagaimana skeleton Laravel. Lihat [MIT License](https://opensource.org/licenses/MIT) untuk informasi lisensi.

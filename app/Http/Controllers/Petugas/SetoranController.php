@@ -113,7 +113,7 @@ class SetoranController extends Controller
             Notifikasi::create([
                 'user_id' => $nasabah->id,
                 'role' => 'nasabah',
-                'judul' => 'Setoran ' . ($totalBerat + 0) . ' kg selesai ditimbang. Saldo bertambah Rp ' . number_format($totalSetoran, 0, ',', '.') . '.',
+                'judul' =>  'Setoranmu hari ini sudah selesai ditimbang. Saldo bertambah Rp ' . number_format($totalSetoran, 0, ',', '.') . '.',
                 'url' => route('nasabah.buku_tabungan', ['tab' => 'setoran']),
                 'is_read' => false,
             ]);
